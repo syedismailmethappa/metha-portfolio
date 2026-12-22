@@ -258,18 +258,6 @@ Content-Type: application/json
       featured: false,
     },
     {
-      id: 'teakadi',
-      title: 'Kōcha & Co.',
-      summary:
-        'Full-stack Django tea house storefront combining a glassmorphism menu with a staff admin dashboard for editing items, uploading photos, and reviewing contact enquiries.',
-      stack: ['Python', 'Django', 'Pillow', 'HTML', 'CSS'],
-      github: 'https://github.com/syedismailmethappa/teakadi',
-      demo: '',
-      image: '/projects/kocha-preview.jpg',
-      accent: ['#1F2A1C', '#8CA87A'],
-      featured: false,
-    },
-    {
       id: 'student-portal-login',
       title: 'Student Portal Login',
       summary:

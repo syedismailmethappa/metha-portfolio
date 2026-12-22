@@ -258,18 +258,6 @@ Content-Type: application/json
       featured: false,
     },
     {
-      id: 'fullstack-dealshop',
-      title: 'ShopSpot Showcase',
-      summary:
-        'Full-stack e-commerce storefront paired with a Django REST API backend featuring PostgreSQL support, Gunicorn, and WhiteNoise deployment configuration.',
-      stack: ['React', 'TypeScript', 'Django', 'Django REST Framework', 'PostgreSQL'],
-      github: 'https://github.com/syedismailmethappa/fullstack-dealshop',
-      demo: '',
-      image: '/projects/shopspot-preview.jpg',
-      accent: ['#2F2416', '#AF8D4F'],
-      featured: false,
-    },
-    {
       id: 'teakadi',
       title: 'Kōcha & Co.',
       summary:
@@ -312,7 +300,7 @@ Content-Type: application/json
         'A personal portfolio featuring an interactive 3D hero, selected projects, and a contact form connected to a Django REST API.',
       stack: ['React', 'Tailwind CSS', 'Three.js', 'Django', 'Django REST Framework'],
       github: 'https://github.com/syedismailmethappa/metha-portfolio',
-      demo: '',
+      demo: 'https://portfolio-frontend-2phj.onrender.com/',
       image: '/projects/portfolio-3d-preview.jpg',
       accent: ['#11100D', '#C6A86B'],
       featured: false,

@@ -551,28 +551,6 @@ html:not(.dark) .tilt3d-glare {
   backdrop-filter: blur(8px);
 }
 
-/* =====================================================================
-   Buoyant Bottom Dock Cards
-   ===================================================================== */
-.water-float-card {
-  animation: water-bob 5.8s ease-in-out var(--water-delay, 0s) infinite;
-  will-change: transform;
-}
-
-.water-float-card:hover {
-  animation-play-state: paused;
-}
-
-@keyframes water-bob {
-  0%,
-  100% {
-    transform: translate3d(0, 0px, 0);
-  }
-  50% {
-    transform: translate3d(0, -6px, 0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -594,8 +572,7 @@ html:not(.dark) .tilt3d-glare {
   .float3d-media,
   .float3d-shadow,
   .cert-showcase,
-  .cert-shimmer,
-  .water-float-card {
+  .cert-shimmer {
     animation: none;
     transform: none;
     transition: none;

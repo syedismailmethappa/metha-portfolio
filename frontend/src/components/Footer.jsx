@@ -1,18 +1,12 @@
 import { useEffect, useState } from 'react'
 import { ArrowUp, FileText, Mail } from 'lucide-react'
-import site from '../data/site'
+import site, { SECTION_LINKS } from '../data/site'
 import Container from './Container'
-import OceanFooter3D from './OceanFooter3D'
 import SocialLinks from './SocialLinks'
 
 function scrollToTop() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
-}
-
-function scrollToSection(id) {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
 }
 
 export default function Footer() {
@@ -29,14 +23,10 @@ export default function Footer() {
   return (
     <>
       <footer
-        aria-label="Website navigation harbor and footer"
-        className="relative z-10 mt-10 border-t border-slate-200/80 bg-gradient-to-b from-transparent via-[#0b1623]/10 to-[#060c14]/95 pb-20 pt-14 dark:border-white/10 dark:via-[#07101b]/70 dark:to-[#04080f]"
+        aria-label="Website footer"
+        className="relative z-10 mt-10 border-t border-slate-200/80 pb-20 pt-10 dark:border-white/10"
       >
-        <Container className="space-y-8">
-          {/* Realistic 3D Floating-in-Water Navigation Harbor */}
-          <OceanFooter3D onNavigateSection={scrollToSection} />
-
-          {/* Ordered Bottom Identity, Direct Actions & Social Dock */}
+        <Container>
           <div className="glass flex flex-col gap-6 rounded-[1.6rem] p-6 sm:p-7 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="font-display text-2xl font-semibold text-slate-950 dark:text-white">
@@ -50,31 +40,45 @@ export default function Footer() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                data-sound="soft"
-                className="btn btn-secondary h-11 px-4 py-2 text-xs sm:text-sm"
-                href={`mailto:${site.email}`}
-              >
-                <Mail size={15} aria-hidden="true" />
-                <span>{site.email}</span>
-              </a>
-              {site.cvUrl ? (
+            <nav aria-label="Footer navigation">
+              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                {SECTION_LINKS.map((item) => (
+                  <li key={item.id}>
+                    <a
+                      className="text-slate-600 transition hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                      href={`#${item.id}`}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="flex flex-col gap-3.5 lg:items-end">
+              <SocialLinks email />
+              <div className="flex flex-wrap items-center gap-3">
                 <a
                   data-sound="soft"
-                  className="btn btn-secondary h-11 px-4 py-2 text-xs sm:text-sm"
-                  href={site.cvUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  className="btn btn-secondary h-10 px-3.5 py-1.5 text-xs"
+                  href={`mailto:${site.email}`}
                 >
-                  <FileText size={15} aria-hidden="true" />
-                  <span>Resume / CV</span>
+                  <Mail size={14} aria-hidden="true" />
+                  <span>{site.email}</span>
                 </a>
-              ) : null}
-            </div>
-
-            <div className="flex items-center justify-between gap-4 lg:justify-end">
-              <SocialLinks email />
+                {site.cvUrl ? (
+                  <a
+                    data-sound="soft"
+                    className="btn btn-secondary h-10 px-3.5 py-1.5 text-xs"
+                    href={site.cvUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FileText size={14} aria-hidden="true" />
+                    <span>Resume / CV</span>
+                  </a>
+                ) : null}
+              </div>
             </div>
           </div>
         </Container>

@@ -8,6 +8,7 @@ import os
 import sys
 from pathlib import Path
 
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -16,6 +17,10 @@ load_dotenv(BASE_DIR / '.env')
 
 def env_list(name, default=''):
     return [item.strip() for item in os.getenv(name, default).split(',') if item.strip()]
+
+
+def env_origins(name, default=''):
+    return [item.rstrip('/') for item in env_list(name, default)]
 
 
 def env_flag(name, default='False'):
@@ -34,6 +39,9 @@ if not DEBUG and SECRET_KEY.startswith('dev-only'):
     )
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver')
+RENDER_EXTERNAL_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -81,8 +89,24 @@ TEMPLATES = [
     },
 ]
 
-# Local development uses SQLite. Set DB_ENGINE=postgres when you have PostgreSQL.
-if os.getenv('DB_ENGINE', 'sqlite').strip().lower() == 'postgres':
+# Production uses DATABASE_URL (Render PostgreSQL). Explicit POSTGRES_* vars also work.
+# Local development falls back to SQLite when neither is configured.
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite').strip().lower()
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=env_flag('DATABASE_SSL_REQUIRE', 'False' if DEBUG else 'True'),
+        )
+    }
+elif DB_ENGINE == 'postgres':
+    pg_options = {}
+    pg_sslmode = os.getenv('POSTGRES_SSLMODE', '').strip()
+    if pg_sslmode:
+        pg_options['sslmode'] = pg_sslmode
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -92,13 +116,15 @@ if os.getenv('DB_ENGINE', 'sqlite').strip().lower() == 'postgres':
             'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
             'PORT': os.getenv('POSTGRES_PORT', '5432'),
             'CONN_MAX_AGE': 60,
+            'OPTIONS': pg_options,
         }
     }
 else:
+    sqlite_path = os.getenv('SQLITE_PATH', '').strip()
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'NAME': Path(sqlite_path) if sqlite_path else (BASE_DIR / 'db.sqlite3'),
         }
     }
 
@@ -118,13 +144,15 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com').strip()
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
-EMAIL_USE_TLS = env_flag('EMAIL_USE_TLS', 'True')
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
-EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '15'))
-CONTACT_RECEIVER_EMAIL = os.getenv('CONTACT_RECEIVER_EMAIL', '')
+EMAIL_USE_TLS = env_flag('EMAIL_USE_TLS', 'True') and EMAIL_PORT != 465
+EMAIL_USE_SSL = env_flag('EMAIL_USE_SSL', 'False') or EMAIL_PORT == 465
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').strip()
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', '').strip() or EMAIL_HOST_USER
+EMAIL_TIMEOUT = max(3, min(int(os.getenv('EMAIL_TIMEOUT', '15')), 60))
+CONTACT_RECEIVER_EMAIL = os.getenv('CONTACT_RECEIVER_EMAIL', '').strip()
 
 if not DEBUG:
     STORAGES = {
@@ -139,6 +167,7 @@ if not DEBUG:
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 X_FRAME_OPTIONS = 'DENY'
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
@@ -146,11 +175,18 @@ CSRF_COOKIE_HTTPONLY = True
 if env_flag('DJANGO_BEHIND_PROXY'):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     USE_X_FORWARDED_HOST = True
+    if not DEBUG:
+        SESSION_COOKIE_SECURE = True
+        CSRF_COOKIE_SECURE = True
 
-CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
-CORS_ALLOWED_ORIGINS = env_list(
+if env_flag('DJANGO_SECURE_SSL_REDIRECT', 'False') and not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r'^api/health/?$']
+
+CSRF_TRUSTED_ORIGINS = env_origins('CSRF_TRUSTED_ORIGINS')
+CORS_ALLOWED_ORIGINS = env_origins(
     'CORS_ALLOWED_ORIGINS',
-    'http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173',
+    'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173',
 )
 CORS_ALLOW_CREDENTIALS = False
 

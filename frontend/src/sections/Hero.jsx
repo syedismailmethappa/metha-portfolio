@@ -249,7 +249,7 @@ export default function Hero({ entered, onEnter, onReturnToKeyboard }) {
       </AnimatePresence>
 
       {/* PORTFOLIO HERO OVERLAY (revealed smoothly after ENTER camera dive) */}
-      <Container className="relative z-10 w-full pb-20 pt-28 sm:pb-24 lg:py-24">
+      <Container className="pointer-events-none relative z-10 w-full pb-20 pt-28 sm:pb-24 lg:py-24">
         <AnimatePresence>
           {heroRevealed ? (
             <motion.div
@@ -258,7 +258,7 @@ export default function Hero({ entered, onEnter, onReturnToKeyboard }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-xl"
+              className="pointer-events-auto max-w-xl"
             >
               <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium tracking-wide text-[#d5ccbc]">
                 <span>{site.location}</span>

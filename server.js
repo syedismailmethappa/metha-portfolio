@@ -279,11 +279,26 @@ async function createServer() {
     try {
       await sendContactEmail(data, smtp)
     } catch (error) {
-      const code = error && typeof error === 'object' ? error.code || error.name : 'UnknownError'
-      console.error(`[portfolio-api] Unable to deliver contact email via SMTP (${code}).`)
+      const code = error && typeof error === 'object' ? String(error.code || error.name || 'UnknownError') : 'UnknownError'
+      const responseCode = error && typeof error === 'object' && error.responseCode ? Number(error.responseCode) : 0
+      console.error(
+        `[portfolio-api] Unable to deliver contact email via SMTP (${code}${responseCode ? `/${responseCode}` : ''}).`,
+      )
+      const isAuthError = code === 'EAUTH' || responseCode === 535 || responseCode === 534
+      const isConnError =
+        code === 'ETIMEDOUT' ||
+        code === 'ECONNECTION' ||
+        code === 'ECONNREFUSED' ||
+        code === 'ESOCKET' ||
+        code === 'EDNS'
+      const message = isAuthError
+        ? 'Mail server authentication failed. Please check EMAIL_HOST_USER and use a Gmail App Password.'
+        : isConnError
+          ? 'Could not connect to the mail server. Please verify EMAIL_HOST, EMAIL_PORT, and EMAIL_USE_TLS.'
+          : 'We could not deliver your message right now. Please try again later.'
       return res.status(503).json({
         ok: false,
-        message: 'We could not deliver your message right now. Please try again later.',
+        message,
       })
     }
 

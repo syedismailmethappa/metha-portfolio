@@ -27,7 +27,20 @@ class HealthView(APIView):
     throttle_classes = []
 
     def get(self, request):
-        return Response({'status': 'ok', 'service': 'portfolio-api'})
+        email_configured = all(
+            (
+                settings.EMAIL_HOST_USER,
+                settings.EMAIL_HOST_PASSWORD,
+                settings.CONTACT_RECEIVER_EMAIL,
+            )
+        )
+        return Response(
+            {
+                'status': 'ok',
+                'service': 'portfolio-api',
+                'emailConfigured': email_configured,
+            }
+        )
 
 
 class ContactView(APIView):

@@ -7,7 +7,7 @@ import axios from 'axios'
  * Never put Django secrets in frontend environment variables.
  */
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '',
+  baseURL: String(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, ''),
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',

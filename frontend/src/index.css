@@ -3,89 +3,29 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    @apply bg-[#f3efe7] font-sans text-slate-900 antialiased dark:bg-[#08090d] dark:text-[#ece6d9];
+    margin: 0;
+    min-height: 100vh;
+  }
+
   h1,
   h2,
   h3,
   h4 {
     @apply font-display tracking-tight;
-    line-height: 1.12;
+    line-height: 1.1;
     text-wrap: balance;
   }
 
   p {
     text-wrap: pretty;
   }
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
-}
-
-.skill-code-dialog {
-  width: min(42rem, calc(100% - 2rem));
-  max-width: none;
-}
-
-.skill-code-dialog::backdrop {
-  background: rgba(3, 5, 12, 0.78);
-  backdrop-filter: blur(4px);
-}
-
-.about-profile-scene {
-  position: relative;
-  perspective: 1100px;
-}
-
-.about-profile-card,
-.about-objective-card {
-  transform-style: preserve-3d;
-  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 450ms ease;
-}
-
-.about-floating-chip {
-  position: absolute;
-  z-index: 20;
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid rgba(198, 168, 107, 0.4);
-  border-radius: 9999px;
-  background: rgba(20, 18, 14, 0.9);
-  padding: 0.5rem 0.8rem;
-  color: #e8d8b5;
-  font-size: 0.75rem;
-  font-weight: 600;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(12px);
-  animation: about-float 5.5s ease-in-out infinite;
-}
-
-.about-floating-chip-one {
-  top: 20%;
-  left: -0.5rem;
-}
-
-.about-floating-chip-two {
-  right: -0.5rem;
-  bottom: 24%;
-  animation-delay: -2.75s;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .about-profile-card:hover {
-    transform: perspective(1100px) rotateX(3deg) rotateY(-5deg) translateY(-4px);
-    box-shadow: 0 32px 80px -36px rgba(198, 168, 107, 0.4);
-  }
-
-  .about-objective-card:hover {
-    transform: perspective(900px) rotateX(4deg) rotateY(-4deg) translateY(-5px);
-  }
-}
-
-body {
-  @apply bg-mist font-sans text-slate-900 antialiased dark:bg-ink dark:text-slate-100;
-  margin: 0;
-  min-height: 100vh;
 }
 
 #root {
@@ -97,52 +37,190 @@ body {
 }
 
 ::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(142, 109, 57, 0.6);
-  border: 3px solid transparent;
+  background: rgba(164, 130, 72, 0.55);
+  border: 2px solid transparent;
   border-radius: 999px;
   background-clip: padding-box;
 }
 
 :focus-visible {
-  outline: 2px solid #c6a86b;
+  outline: 2px solid #d8b56f;
   outline-offset: 3px;
 }
 
+/* =====================================================================
+   3D Studio Perspective Background
+   ===================================================================== */
+.studio-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(164, 130, 72, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(164, 130, 72, 0.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 50% 28%, black 10%, transparent 74%);
+}
+
+.studio-perspective-floor {
+  position: absolute;
+  inset: auto -20% -18% -20%;
+  height: 55vh;
+  background-image:
+    linear-gradient(to right, rgba(198, 168, 107, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(198, 168, 107, 0.14) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(640px) rotateX(68deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 82%);
+}
+
+/* =====================================================================
+   Real 3D Tilt Card + Specular Glare Layer
+   ===================================================================== */
+.tilt3d-card {
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  --tilt-z: 0px;
+  --glare-x: 50%;
+  --glare-y: 50%;
+  --glare-opacity: 0;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(1200px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry))
+    translate3d(0, 0, var(--tilt-z));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.tilt3d-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  opacity: var(--glare-opacity);
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    360px circle at var(--glare-x) var(--glare-y),
+    rgba(244, 224, 174, 0.16),
+    rgba(94, 200, 255, 0.06) 42%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+
+html:not(.dark) .tilt3d-glare {
+  background: radial-gradient(
+    360px circle at var(--glare-x) var(--glare-y),
+    rgba(255, 255, 255, 0.5),
+    rgba(198, 168, 107, 0.12) 45%,
+    transparent 72%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.depth-pop {
+  transform: translateZ(18px);
+}
+
+/* =====================================================================
+   Sculpted 3D Hardware Surface & Physical Keycap System
+   ===================================================================== */
 @layer components {
   .section {
-    @apply py-12 sm:py-16;
+    @apply relative py-14 sm:py-20;
   }
 
   .text-gradient {
-    background-image: linear-gradient(100deg, #6e512b, #8e6d39 48%, #c6a86b);
+    background-image: linear-gradient(100deg, #6e512b, #9c763c 46%, #c6a86b);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .dark .text-gradient {
-    background-image: linear-gradient(100deg, #d8c08a, #c6a86b 48%, #f4ebd5);
+    background-image: linear-gradient(100deg, #d8c08a, #c6a86b 46%, #fff1cf);
   }
 
   .glass {
-    @apply rounded-3xl border border-slate-200/80 bg-white/75 shadow-[0_24px_70px_-36px_rgba(58,45,24,0.24)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.045] dark:shadow-[0_24px_80px_-40px_rgba(198,168,107,0.28)];
+    @apply rounded-[1.6rem] border border-stone-300/80 bg-white/85 dark:border-[#c6a86b]/20 dark:bg-[#101218]/[0.88];
+    box-shadow:
+      0 2px 0 rgba(255, 255, 255, 0.9) inset,
+      0 -1px 0 rgba(120, 96, 56, 0.14) inset,
+      0 18px 42px -24px rgba(34, 26, 16, 0.24),
+      0 8px 0 -4px rgba(214, 206, 192, 0.72);
+    backdrop-filter: blur(14px);
   }
 
+  .dark .glass {
+    box-shadow:
+      0 1px 0 rgba(255, 240, 205, 0.12) inset,
+      0 -2px 0 rgba(0, 0, 0, 0.55) inset,
+      0 28px 60px -28px rgba(0, 0, 0, 0.78),
+      0 8px 0 -4px rgba(4, 5, 8, 0.95);
+  }
+
+  /* Tactile 3D extruded mechanical keycap button */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition duration-300;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 transition duration-150;
   }
 
-  .btn-primary {
-    @apply bg-gradient-to-r from-gold-700 via-gold-500 to-gold-300 text-stone-950 shadow-lg shadow-gold-900/25 hover:brightness-105;
+  .btn-primary,
+  .keycap-primary {
+    background: linear-gradient(180deg, #e5c47c 0%, #c69a4a 58%, #9b732d 100%);
+    color: #14110a;
+    border: 1px solid rgba(255, 241, 204, 0.55);
+    box-shadow:
+      0 1px 0 rgba(255, 250, 232, 0.65) inset,
+      0 5px 0 #66491a,
+      0 10px 22px -6px rgba(198, 168, 107, 0.45);
+    transform: translateY(0);
+  }
+
+  .btn-primary:hover,
+  .keycap-primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow:
+      0 1px 0 rgba(255, 250, 232, 0.78) inset,
+      0 6px 0 #66491a,
+      0 14px 28px -6px rgba(216, 178, 104, 0.55);
+  }
+
+  .btn-primary:active,
+  .keycap-primary:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 1px 0 rgba(255, 250, 232, 0.5) inset,
+      0 1px 0 #66491a,
+      0 3px 10px rgba(0, 0, 0, 0.35);
   }
 
   .btn-secondary {
-    @apply border border-slate-300/80 bg-white/70 text-slate-900 hover:border-gold-500/70 hover:text-gold-700 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-gold-300/50 dark:hover:text-gold-200;
+    @apply border border-stone-300 bg-[#f8f5ee] text-stone-900 dark:border-white/15 dark:bg-[#191c25] dark:text-[#f2ecdf];
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.85) inset,
+      0 4px 0 rgba(168, 158, 140, 0.85),
+      0 8px 16px -8px rgba(0, 0, 0, 0.25);
+  }
+
+  .dark .btn-secondary {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.14) inset,
+      0 4px 0 #090a0e,
+      0 10px 20px -8px rgba(0, 0, 0, 0.7);
+  }
+
+  .btn-secondary:hover {
+    @apply border-gold-500/70 text-gold-700 dark:border-[#d8b56f]/65 dark:text-[#f4ebd5];
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(3px);
   }
 
   .btn-ghost {
@@ -152,18 +230,76 @@ body {
   .btn:disabled,
   .btn[aria-disabled='true'] {
     @apply cursor-not-allowed opacity-55;
+    transform: none;
   }
 
   .icon-btn {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-300/80 bg-white/70 text-slate-800 transition hover:border-gold-500/70 hover:text-gold-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:border-gold-300/50 dark:hover:text-gold-200;
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-xl border border-stone-300 bg-white/90 text-slate-800 transition duration-150 hover:border-gold-500/70 hover:text-gold-700 dark:border-white/15 dark:bg-[#171a22] dark:text-[#f2ecdf] dark:hover:border-[#d8b56f]/65 dark:hover:text-[#f4ebd5];
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.75) inset,
+      0 3px 0 rgba(168, 158, 140, 0.65);
+  }
+
+  .dark .icon-btn {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.12) inset,
+      0 3px 0 #08090d;
+  }
+
+  .icon-btn:active {
+    transform: translateY(2px);
+  }
+
+  /* Sculpted individual 3D mechanical skill keycaps */
+  .skill-pill {
+    @apply flex items-center gap-2.5 rounded-xl border border-stone-300/90 bg-gradient-to-b from-white to-[#eee9dd] px-3.5 py-2.5 text-sm font-semibold text-stone-800 transition duration-150 dark:border-white/15 dark:from-[#212530] dark:to-[#14171f] dark:text-[#f2ecdf];
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 4px 0 #c7beae,
+      0 8px 16px -10px rgba(0, 0, 0, 0.3);
+  }
+
+  .dark .skill-pill {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.14) inset,
+      0 4px 0 #07080b,
+      0 10px 18px -10px rgba(0, 0, 0, 0.75);
+  }
+
+  .skill-pill:hover {
+    @apply border-gold-500/80 dark:border-[#d8b56f]/70;
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 0 rgba(255, 244, 214, 0.45) inset,
+      0 6px 0 #a8874a,
+      0 12px 22px -10px rgba(198, 168, 107, 0.45);
+  }
+
+  .dark .skill-pill:hover {
+    box-shadow:
+      0 1px 0 rgba(255, 244, 214, 0.25) inset,
+      0 6px 0 #4d3b1b,
+      0 14px 24px -8px rgba(198, 168, 107, 0.36);
+  }
+
+  .skill-pill:active {
+    transform: translateY(3px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.12) inset,
+      0 1px 0 #07080b;
   }
 
   .label {
-    @apply mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200;
+    @apply mb-2 block text-sm font-medium text-slate-700 dark:text-[#dfd8c8];
   }
 
   .field {
-    @apply w-full rounded-2xl border border-slate-300/80 bg-white/80 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500;
+    @apply w-full rounded-xl border border-stone-300/90 bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-gold-500 dark:border-white/15 dark:bg-[#0a0c11] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#d8b56f];
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) inset;
+  }
+
+  .dark .field {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55) inset;
   }
 
   .field[aria-invalid='true'] {
@@ -173,23 +309,30 @@ body {
   .field-error {
     @apply mt-1.5 text-xs text-rose-600 dark:text-rose-300;
   }
-
-  .skill-pill {
-    @apply flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-3 py-2.5 text-sm font-medium text-slate-800 transition hover:-translate-y-0.5 hover:border-gold-500/60 motion-reduce:transform-none motion-reduce:hover:transform-none dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-100;
-  }
 }
 
-.dark .glass {
-  border-color: rgba(198, 168, 107, 0.16);
+.skill-code-dialog {
+  width: min(44rem, calc(100% - 2rem));
+  max-width: none;
+}
+
+.skill-code-dialog::backdrop {
+  background: rgba(4, 5, 9, 0.84);
+  backdrop-filter: blur(6px);
+}
+
+.about-profile-scene {
+  position: relative;
+  perspective: 1200px;
 }
 
 .brand-monogram {
   display: inline-flex;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.55rem;
+  height: 2.55rem;
   flex: none;
-  filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.28));
-  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.35));
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .brand-monogram svg {
@@ -212,63 +355,6 @@ body {
   animation-play-state: paused;
 }
 
-.orb-float {
-  animation: floaty 8s ease-in-out infinite;
-}
-
-.loader-bar {
-  animation: load 0.9s ease-in-out infinite;
-}
-
-.hero-art {
-  perspective: 1100px;
-  isolation: isolate;
-}
-
-.hero-skill-field {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 350ms ease;
-  transform-style: preserve-3d;
-}
-
-.hero-art:hover .hero-skill-field {
-  opacity: 1;
-}
-
-.hero-skill-chip {
-  position: absolute;
-  left: var(--skill-x);
-  top: var(--skill-y);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  max-width: calc(100vw - 2.5rem);
-  border: 1px solid rgba(198, 168, 107, 0.55);
-  border-radius: 9999px;
-  background: rgba(8, 8, 9, 0.78);
-  padding: 0.48rem 0.72rem;
-  color: #f4ebd5;
-  font-size: 0.68rem;
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(232, 216, 181, 0.16);
-  backdrop-filter: blur(12px);
-  transform: translate3d(-50%, -50%, var(--skill-depth)) rotateX(9deg) rotateY(var(--skill-tilt));
-  animation: hero-skill-float 4.5s ease-in-out infinite;
-  animation-delay: var(--skill-delay);
-}
-
-@media (hover: none), (pointer: coarse) {
-  .hero-skill-field {
-    opacity: 1;
-  }
-}
-
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -278,42 +364,106 @@ body {
   }
 }
 
-@keyframes floaty {
+/* =====================================================================
+   Floating 3D Image Showcase Stage (Compositor-Only)
+   ===================================================================== */
+.float3d-stage {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.float3d-media {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: float3d-drift var(--float-duration, 7.2s) ease-in-out var(--float-delay, 0s) infinite;
+  box-shadow:
+    0 22px 44px -20px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(164, 130, 72, 0.22),
+    0 1px 0 rgba(255, 246, 222, 0.35) inset;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.dark .float3d-media {
+  box-shadow:
+    0 26px 52px -18px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(216, 181, 111, 0.22),
+    0 1px 0 rgba(255, 240, 204, 0.2) inset;
+}
+
+.float3d-media::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 248, 228, 0.2) 0%,
+    transparent 34%,
+    transparent 68%,
+    rgba(198, 168, 107, 0.14) 100%
+  );
+  opacity: 0.72;
+  transition: opacity 420ms ease;
+}
+
+.float3d-shadow {
+  pointer-events: none;
+  position: absolute;
+  inset: auto 10% 6% 10%;
+  height: 18px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42), transparent 72%);
+  filter: blur(9px);
+  animation: float3d-shadow-pulse var(--float-duration, 7.2s) ease-in-out var(--float-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.group:hover .float3d-media,
+.float3d-stage:hover .float3d-media {
+  animation-play-state: paused;
+  transform: translate3d(0, -6px, 24px) rotateX(2deg) rotateY(-2deg) scale(1.03);
+  box-shadow:
+    0 34px 66px -18px rgba(0, 0, 0, 0.74),
+    0 0 0 1px rgba(216, 181, 111, 0.4),
+    0 1px 0 rgba(255, 246, 220, 0.36) inset;
+}
+
+.group:hover .float3d-shadow,
+.float3d-stage:hover .float3d-shadow {
+  animation-play-state: paused;
+  transform: scale(0.9);
+  opacity: 0.45;
+}
+
+@keyframes float3d-drift {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: translate3d(0, 2px, 6px) rotateX(2.4deg) rotateY(-2.6deg);
+  }
+  25% {
+    transform: translate3d(0, -6px, 16px) rotateX(-1.3deg) rotateY(1.8deg);
   }
   50% {
-    transform: translateY(-14px) rotate(6deg);
+    transform: translate3d(0, -10px, 22px) rotateX(-2.2deg) rotateY(2.8deg);
+  }
+  75% {
+    transform: translate3d(0, -3px, 14px) rotateX(1.6deg) rotateY(-1.4deg);
   }
 }
 
-@keyframes load {
-  0% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(240%);
-  }
-}
-
-@keyframes about-float {
+@keyframes float3d-shadow-pulse {
   0%,
   100% {
-    transform: translate3d(0, 0, 24px) rotate(-3deg);
+    transform: scale(1);
+    opacity: 0.78;
   }
   50% {
-    transform: translate3d(0, -9px, 36px) rotate(3deg);
-  }
-}
-
-@keyframes hero-skill-float {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -5px;
+    transform: scale(0.82);
+    opacity: 0.38;
   }
 }
 
@@ -322,28 +472,29 @@ body {
     scroll-behavior: auto;
   }
 
-  .marquee,
-  .orb-float,
-  .loader-bar,
-  .about-floating-chip,
-  .hero-skill-chip {
+  .marquee {
+    animation: none;
+  }
+
+  .tilt3d-card {
+    transform: none !important;
+    transition: none;
+  }
+
+  .tilt3d-glare {
+    display: none;
+  }
+
+  .float3d-media,
+  .float3d-shadow {
     animation: none;
     transform: none;
-  }
-
-  .hero-skill-field {
     transition: none;
   }
 
-  .about-profile-card,
-  .about-objective-card,
-  .brand-monogram {
+  .brand-monogram,
+  .skill-pill,
+  .btn {
     transition: none;
-    transform: none;
-  }
-
-  .loader-bar {
-    width: 100%;
-    transform: none;
   }
 }

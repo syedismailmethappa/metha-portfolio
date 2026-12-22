@@ -3,6 +3,7 @@ import site from '../data/site'
 import Container from '../components/Container'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
+import Tilt3D from '../components/Tilt3D'
 import Timeline from '../components/Timeline'
 
 const groups = [
@@ -21,20 +22,27 @@ export default function Experience() {
           title="Education and certifications"
           text={site.timeline.note}
         />
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
           {groups.map((group, index) => {
             const Icon = group.icon
             return (
-              <Reveal key={group.key} delay={index * 0.05}>
-                <article className="glass h-full p-6 sm:p-7">
-                  <div className="mb-5 flex items-center gap-3">
-                    <span className="icon-btn pointer-events-none">
-                      <Icon size={18} aria-hidden="true" />
-                    </span>
-                    <h3 className="font-display text-2xl font-semibold">{group.label}</h3>
-                  </div>
-                  <Timeline items={group.items} emptyLabel={`No ${group.label.toLowerCase()} added yet.`} />
-                </article>
+              <Reveal key={group.key} delay={index * 0.05} className="h-full">
+                <Tilt3D maxTilt={4.5} lift={7} className="h-full rounded-[1.6rem]">
+                  <article className="glass h-full p-6 sm:p-7">
+                    <div className="mb-6 flex items-center gap-3">
+                      <span className="icon-btn pointer-events-none">
+                        <Icon size={18} aria-hidden="true" />
+                      </span>
+                      <h3 className="font-display text-2xl font-semibold text-slate-950 dark:text-white">
+                        {group.label}
+                      </h3>
+                    </div>
+                    <Timeline
+                      items={group.items}
+                      emptyLabel={`No ${group.label.toLowerCase()} added yet.`}
+                    />
+                  </article>
+                </Tilt3D>
               </Reveal>
             )
           })}

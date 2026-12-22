@@ -11,11 +11,14 @@
     "lint": "node --check server.js"
   },
   "dependencies": {
+    "@react-three/drei": "^9.114.3",
     "@react-three/fiber": "^8.17.10",
     "axios": "^1.7.9",
     "express": "^4.21.2",
     "framer-motion": "^11.15.0",
+    "gsap": "^3.12.7",
     "lucide-react": "0.469.0",
+    "nodemailer": "^11.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "three": "0.170.0"

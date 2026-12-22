@@ -18,7 +18,7 @@ export default function Projects() {
         <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
           {site.projects.map((project, index) => (
             <Reveal key={project.id} delay={index * 0.05} className={project.featured ? 'h-full lg:col-span-2' : 'h-full'}>
-              <ProjectCard project={project} />
+              <ProjectCard project={project} index={index} />
             </Reveal>
           ))}
         </div>

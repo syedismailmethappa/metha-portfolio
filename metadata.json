@@ -1,5 +1,8 @@
 {
   "name": "SYED ISMAIL METHAPPA — Python Full Stack Developer",
   "description": "Python Full Stack Developer portfolio. Interfaces, APIs, and the work in between.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

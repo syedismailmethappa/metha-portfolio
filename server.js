@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import express from 'express'
+import nodemailer from 'nodemailer'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT) || 3000
@@ -52,12 +53,32 @@ function parseOriginList(raw) {
     .filter(Boolean)
 }
 
+const rawDefaultOrigins = IS_PROD
+  ? ''
+  : 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173'
 const allowedOrigins = new Set(
-  parseOriginList(
-    process.env.CORS_ALLOWED_ORIGINS ||
-      'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173',
-  ),
+  [
+    ...parseOriginList(process.env.CORS_ALLOWED_ORIGINS || rawDefaultOrigins),
+    ...parseOriginList(process.env.APP_URL || ''),
+  ].map((origin) => origin.replace(/\/+$/, '')),
 )
+
+function isAllowedOrigin(origin, req) {
+  if (!origin) return false
+  const normalized = origin.replace(/\/+$/, '')
+  if (allowedOrigins.has(normalized)) return true
+  try {
+    const parsed = new URL(normalized)
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false
+    const reqHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase()
+    return Boolean(reqHost && parsed.host.toLowerCase() === reqHost)
+  } catch {
+    return false
+  }
+}
 
 function validateContactPayload(body) {
   const source = body && typeof body === 'object' ? body : {}
@@ -118,18 +139,88 @@ function validateContactPayload(body) {
   }
 }
 
+function parseBoolEnv(raw, defaultValue = true) {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return defaultValue
+  return /^(1|true|yes|on)$/i.test(String(raw).trim())
+}
+
+function stripHeaderBreaks(value) {
+  return String(value || '').replace(/[\r\n]+/g, ' ').trim()
+}
+
+function getSmtpConfig() {
+  const user = (process.env.EMAIL_HOST_USER || '').trim()
+  const pass = (process.env.EMAIL_HOST_PASSWORD || '').trim()
+  const receiver = (process.env.CONTACT_RECEIVER_EMAIL || '').trim()
+  const host = (process.env.EMAIL_HOST || 'smtp.gmail.com').trim()
+  const port = Number(process.env.EMAIL_PORT) || 587
+  const useTls = parseBoolEnv(process.env.EMAIL_USE_TLS, true)
+  const timeoutSec = Number(process.env.EMAIL_TIMEOUT) || 15
+  return {
+    configured: Boolean(user && pass && receiver),
+    host,
+    port,
+    useTls,
+    timeoutMs: Math.max(3, Math.min(timeoutSec, 60)) * 1000,
+    user,
+    pass,
+    receiver,
+  }
+}
+
+async function sendContactEmail(data, smtp) {
+  const transporter = nodemailer.createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.port === 465,
+    requireTLS: smtp.useTls && smtp.port !== 465,
+    auth: {
+      user: smtp.user,
+      pass: smtp.pass,
+    },
+    connectionTimeout: smtp.timeoutMs,
+    greetingTimeout: smtp.timeoutMs,
+    socketTimeout: smtp.timeoutMs,
+  })
+
+  const safeName = stripHeaderBreaks(data.name)
+  const safeEmail = stripHeaderBreaks(data.email)
+  const safeSubject = stripHeaderBreaks(data.subject)
+
+  const info = await transporter.sendMail({
+    from: smtp.user,
+    to: smtp.receiver,
+    replyTo: safeEmail,
+    subject: `Portfolio contact: ${safeSubject}`,
+    text:
+      `Name: ${safeName}\n` +
+      `Email: ${safeEmail}\n` +
+      `Subject: ${safeSubject}\n\n` +
+      `${data.message}`,
+  })
+
+  if (!info || !Array.isArray(info.accepted) || info.accepted.length < 1) {
+    throw new Error('SMTP server did not accept the recipient.')
+  }
+}
+
 async function createServer() {
   const app = express()
   app.disable('x-powered-by')
 
-  if (String(process.env.DJANGO_BEHIND_PROXY || '').toLowerCase() === 'true') {
+  if (
+    IS_PROD ||
+    parseBoolEnv(process.env.TRUST_PROXY, false) ||
+    parseBoolEnv(process.env.DJANGO_BEHIND_PROXY, false)
+  ) {
     app.set('trust proxy', 1)
   }
 
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
     const origin = req.headers.origin
-    if (origin && allowedOrigins.has(origin)) {
+    if (origin && isAllowedOrigin(origin, req)) {
       res.setHeader('Access-Control-Allow-Origin', origin)
       res.setHeader('Vary', 'Origin')
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
@@ -150,15 +241,19 @@ async function createServer() {
     return next(err)
   })
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'portfolio-api' })
-  })
+  const handleHealth = (_req, res) => {
+    const smtp = getSmtpConfig()
+    res.setHeader('Cache-Control', 'no-store')
+    res.json({
+      status: 'ok',
+      service: 'portfolio-api',
+      emailConfigured: smtp.configured,
+    })
+  }
 
-  app.get('/api/health/', (_req, res) => {
-    res.json({ status: 'ok', service: 'portfolio-api' })
-  })
+  app.get(['/api/health', '/api/health/', '/api/healthz'], handleHealth)
 
-  const handleContactPost = (req, res) => {
+  const handleContactPost = async (req, res) => {
     const clientIp = req.ip || req.socket.remoteAddress || 'unknown'
     if (isRateLimited(clientIp)) {
       return res.status(429).json({
@@ -172,30 +267,35 @@ async function createServer() {
       return res.status(400).json({ ok: false, errors })
     }
 
-    // Stored in memory (mocked replacement for Django ORM + Gmail SMTP delivery).
+    const smtp = getSmtpConfig()
+    if (!smtp.configured) {
+      console.error('[portfolio-api] SMTP email settings are incomplete; contact email was not sent.')
+      return res.status(503).json({
+        ok: false,
+        message: 'Email delivery is not configured yet. Please email me directly or try again later.',
+      })
+    }
+
+    try {
+      await sendContactEmail(data, smtp)
+    } catch (error) {
+      const code = error && typeof error === 'object' ? error.code || error.name : 'UnknownError'
+      console.error(`[portfolio-api] Unable to deliver contact email via SMTP (${code}).`)
+      return res.status(503).json({
+        ok: false,
+        message: 'We could not deliver your message right now. Please try again later.',
+      })
+    }
+
     contactMessages.push({
       id: contactMessages.length + 1,
       ...data,
       created_at: new Date().toISOString(),
     })
 
-    const smtpConfigured = Boolean(
-      process.env.EMAIL_HOST_USER &&
-        process.env.EMAIL_HOST_PASSWORD &&
-        process.env.CONTACT_RECEIVER_EMAIL,
-    )
-
-    if (!smtpConfigured) {
-      console.warn(
-        `[portfolio-api] Contact submission #${contactMessages.length} stored in memory (SMTP delivery is mocked/not configured).`,
-      )
-    }
-
     return res.status(201).json({
       ok: true,
-      message: smtpConfigured
-        ? 'Thanks. Your message has been received.'
-        : 'Thanks. Your message has been received (stored in memory; email delivery is not configured in this preview).',
+      message: 'Thanks. Your message has been sent.',
     })
   }
 
@@ -223,18 +323,60 @@ async function createServer() {
     })
     app.use(vite.middlewares)
   } else if (fs.existsSync(DIST_DIR)) {
-    app.use(express.static(DIST_DIR))
+    app.use(
+      '/assets',
+      express.static(path.resolve(DIST_DIR, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+        fallthrough: true,
+      }),
+    )
+    app.use(
+      express.static(DIST_DIR, {
+        index: false,
+        maxAge: '1h',
+      }),
+    )
     app.use((req, res, next) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+      if (path.extname(req.path)) {
+        return res.status(404).type('text/plain').send('Not found.')
+      }
+      res.setHeader('Cache-Control', 'no-cache')
       return res.sendFile(path.resolve(DIST_DIR, 'index.html'))
     })
   } else {
     console.warn(`[portfolio-api] Build output not found at ${DIST_DIR}. Run "npm run build" first.`)
   }
 
-  app.listen(PORT, HOST, () => {
-    console.log(`[portfolio-api] Listening on http://${HOST}:${PORT} (${IS_PROD ? 'production' : 'development'})`)
+  app.use((err, req, res, _next) => {
+    const code = err && typeof err === 'object' ? err.code || err.name : 'UnknownError'
+    console.error(`[portfolio-api] Unhandled server error (${code}).`)
+    if (res.headersSent) return
+    if (req.path.startsWith('/api/')) {
+      res.status(500).json({ ok: false, message: 'Internal server error.' })
+      return
+    }
+    res.status(500).type('text/plain').send('Internal server error.')
   })
+
+  const server = app.listen(PORT, HOST, () => {
+    const smtp = getSmtpConfig()
+    console.log(
+      `[portfolio-api] Listening on http://${HOST}:${PORT} (${IS_PROD ? 'production' : 'development'}, smtpConfigured=${smtp.configured})`,
+    )
+  })
+
+  const shutdown = (signal) => {
+    console.log(`[portfolio-api] Received ${signal}, shutting down gracefully...`)
+    server.close(() => {
+      process.exit(0)
+    })
+    setTimeout(() => process.exit(0), 10000).unref()
+  }
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'))
+  process.on('SIGINT', () => shutdown('SIGINT'))
 }
 
 createServer().catch((err) => {

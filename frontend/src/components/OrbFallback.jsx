@@ -23,6 +23,10 @@ export class SceneBoundary extends Component {
     return { failed: true }
   }
 
+  componentDidCatch(error) {
+    this.props.onError?.(error)
+  }
+
   render() {
     if (this.state.failed) return this.props.fallback
     return this.props.children

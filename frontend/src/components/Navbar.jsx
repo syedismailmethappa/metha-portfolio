@@ -52,16 +52,24 @@ export default function Navbar() {
 
   const themeLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
 
+  const onDarkHero = !scrolled && !open
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 border-b transition ${
         scrolled || open
-          ? 'border-slate-200/80 bg-mist/85 backdrop-blur-xl dark:border-white/10 dark:bg-ink/80'
-          : 'border-transparent bg-transparent'
+          ? 'border-slate-200/80 bg-mist/90 backdrop-blur-xl dark:border-white/10 dark:bg-ink/85'
+          : 'border-transparent bg-gradient-to-b from-[#09090c]/65 to-transparent'
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6" aria-label="Primary">
-        <a href="#home" className="brand-link flex items-center gap-3 font-display text-lg font-semibold" aria-label={`${site.name} home`}>
+        <a
+          href="#home"
+          className={`brand-link flex items-center gap-3 whitespace-nowrap font-display text-lg font-semibold transition ${
+            onDarkHero ? 'text-white' : 'text-slate-950 dark:text-white'
+          }`}
+          aria-label={`${site.name} home`}
+        >
           <span className="brand-monogram" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none">
               <defs>
@@ -95,10 +103,14 @@ export default function Navbar() {
               <a
                 href={`#${item.id}`}
                 aria-current={active === item.id ? 'true' : undefined}
-                className={`text-sm font-medium transition ${
+                className={`whitespace-nowrap text-sm font-medium transition ${
                   active === item.id
-                    ? 'text-gold-700 dark:text-gold-200'
-                    : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
+                    ? onDarkHero
+                      ? 'text-[#f4ebd5]'
+                      : 'text-gold-700 dark:text-gold-200'
+                    : onDarkHero
+                      ? 'text-[#d5ccbc] hover:text-white'
+                      : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -108,12 +120,26 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <button type="button" className="icon-btn" onClick={toggleTheme} aria-pressed={theme === 'dark'} aria-label={themeLabel}>
+          <button
+            type="button"
+            className={`icon-btn ${
+              onDarkHero
+                ? '!border-white/20 !bg-[#141310]/75 !text-[#f4ebd5] hover:!border-[#c6a86b]/70 hover:!text-white'
+                : ''
+            }`}
+            onClick={toggleTheme}
+            aria-pressed={theme === 'dark'}
+            aria-label={themeLabel}
+          >
             {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
           <button
             type="button"
-            className="icon-btn md:hidden"
+            className={`icon-btn md:hidden ${
+              onDarkHero
+                ? '!border-white/20 !bg-[#141310]/75 !text-[#f4ebd5] hover:!border-[#c6a86b]/70 hover:!text-white'
+                : ''
+            }`}
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}

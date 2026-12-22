@@ -270,18 +270,6 @@ Content-Type: application/json
       featured: false,
     },
     {
-      id: 'tasks',
-      title: 'Task Management Application',
-      summary:
-        'A focused task workspace for creating, updating, completing, and removing tasks.',
-      stack: ['React', 'Django', 'Django REST Framework', 'SQLite'],
-      github: 'https://github.com/syedismailmethappa/tudo',
-      demo: '',
-      image: '/projects/task-workspace-preview.jpg',
-      accent: ['#171510', '#6E512B'],
-      featured: false,
-    },
-    {
       id: 'portfolio',
       title: 'Portfolio Website',
       summary:

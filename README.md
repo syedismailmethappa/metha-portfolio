@@ -30,7 +30,7 @@ For local development, the example environment uses SQLite and enables Django de
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-Configure contact email with Gmail SMTP. In the Google Account used to send messages, enable 2-Step Verification and create an App Password under **Security > 2-Step Verification > App passwords**. Set `EMAIL_HOST_USER` to that Gmail address, `EMAIL_HOST_PASSWORD` to the generated App Password (not your normal Gmail password), and `CONTACT_RECEIVER_EMAIL` to the inbox that should receive messages. Keep the App Password only in the ignored backend `.env` file locally and in the backend host's secret environment variables in production; never put it in the frontend.
+Configure contact email with the official **Gmail API (OAuth2 over HTTPS)** instead of SMTP. In Google Cloud Console, enable the Gmail API, create an OAuth 2.0 Client ID (Web application), and generate a refresh token with scope `https://www.googleapis.com/auth/gmail.send`. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `GOOGLE_SENDER_EMAIL`, and `CONTACT_RECEIVER_EMAIL` in the ignored `backend\.env` file locally and in the backend host's secret environment variables in production; never put them in the frontend.
 
 Apply migrations, optionally create an admin user, and start Django:
 
@@ -93,13 +93,12 @@ Deploy the frontend and API separately, or configure your hosting platform to se
    - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, and `POSTGRES_PORT`
    - `CORS_ALLOWED_ORIGINS`: comma-separated frontend origins, including `https://`
    - `CSRF_TRUSTED_ORIGINS`: comma-separated HTTPS origins used to access Django admin
-   - `EMAIL_HOST=smtp.gmail.com`
-   - `EMAIL_PORT=587`
-   - `EMAIL_USE_TLS=True`
-   - `EMAIL_HOST_USER`: the Gmail account used to send contact messages
-   - `EMAIL_HOST_PASSWORD`: that account's Google App Password (keep it in Render's secret environment settings)
+   - `GOOGLE_CLIENT_ID`: Google Cloud OAuth 2.0 Client ID
+   - `GOOGLE_CLIENT_SECRET`: Google Cloud OAuth 2.0 Client Secret
+   - `GOOGLE_REFRESH_TOKEN`: OAuth 2.0 refresh token authorized with `https://www.googleapis.com/auth/gmail.send`
+   - `GOOGLE_SENDER_EMAIL`: the authorized Gmail account used to send contact messages
    - `EMAIL_TIMEOUT=15`
-   - `CONTACT_RECEIVER_EMAIL=ismailmethappa@gmail.com`
+   - `CONTACT_RECEIVER_EMAIL`: the inbox that should receive contact messages
 3. Use `python manage.py migrate` as the Render pre-deploy command, and use `pip install -r requirements.txt && python manage.py collectstatic --noinput` as the build command.
 4. Start the service with `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT` (or use the included `Procfile`). Create the Django admin user through a one-off console/management command.
 5. Use HTTPS and a trusted proxy configuration. Set `DJANGO_BEHIND_PROXY=True` only when the hosting proxy correctly sets `X-Forwarded-Proto`.

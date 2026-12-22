@@ -147,6 +147,24 @@ class GmailApiEmailTests(SimpleTestCase):
         with override_settings(**{**TEST_EMAIL_SETTINGS, 'GOOGLE_REFRESH_TOKEN': ''}):
             self.assertFalse(is_gmail_api_configured())
 
+    def test_missing_credentials_raises_delivery_error(self):
+        with override_settings(**{**TEST_EMAIL_SETTINGS, 'GOOGLE_CLIENT_SECRET': ''}):
+            with self.assertRaises(EmailDeliveryError):
+                send_contact_email(self.SAMPLE_DATA)
+
+    @override_settings(**TEST_EMAIL_SETTINGS)
+    def test_successful_token_refresh_returns_access_token(self):
+        from .email import _get_access_token
+
+        def assign_token(self_cred, _request):
+            self_cred.token = 'refreshed-access-token'
+
+        with patch('apps.contact.email.Credentials.refresh', autospec=True, side_effect=assign_token) as mock_refresh:
+            token = _get_access_token(7)
+
+        mock_refresh.assert_called_once()
+        self.assertEqual(token, 'refreshed-access-token')
+
     @override_settings(**TEST_EMAIL_SETTINGS)
     @patch('apps.contact.email.requests.post')
     @patch('apps.contact.email._get_access_token', return_value='mock-access-token')
@@ -197,11 +215,29 @@ class GmailApiEmailTests(SimpleTestCase):
     @override_settings(**TEST_EMAIL_SETTINGS)
     @patch('apps.contact.email.requests.post')
     @patch('apps.contact.email._get_access_token', return_value='mock-access-token')
-    def test_api_error_status_raises_delivery_error(self, _token, mock_post):
-        err_response = Mock()
-        err_response.status_code = 403
-        err_response.json.return_value = {'error': 'insufficient permissions'}
-        mock_post.return_value = err_response
+    def test_api_auth_errors_raise_delivery_error(self, _token, mock_post):
+        for status_code in (401, 403):
+            with self.subTest(status_code=status_code):
+                err_response = Mock()
+                err_response.status_code = status_code
+                err_response.json.return_value = {'error': 'auth error'}
+                mock_post.return_value = err_response
 
-        with self.assertRaises(EmailDeliveryError):
-            send_contact_email(self.SAMPLE_DATA)
+                with self.assertRaises(EmailDeliveryError) as ctx:
+                    send_contact_email(self.SAMPLE_DATA)
+                self.assertIn(f'HTTP {status_code}', str(ctx.exception))
+
+    @override_settings(**TEST_EMAIL_SETTINGS)
+    @patch('apps.contact.email.requests.post')
+    @patch('apps.contact.email._get_access_token', return_value='mock-access-token')
+    def test_api_bad_request_and_server_errors_raise_delivery_error(self, _token, mock_post):
+        for status_code in (400, 500):
+            with self.subTest(status_code=status_code):
+                err_response = Mock()
+                err_response.status_code = status_code
+                err_response.json.return_value = {'error': 'request failed'}
+                mock_post.return_value = err_response
+
+                with self.assertRaises(EmailDeliveryError) as ctx:
+                    send_contact_email(self.SAMPLE_DATA)
+                self.assertIn(f'HTTP {status_code}', str(ctx.exception))

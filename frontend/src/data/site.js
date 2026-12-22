@@ -311,7 +311,7 @@ Content-Type: application/json
       summary:
         'A personal portfolio featuring an interactive 3D hero, selected projects, and a contact form connected to a Django REST API.',
       stack: ['React', 'Tailwind CSS', 'Three.js', 'Django', 'Django REST Framework'],
-      github: 'https://github.com/syedismailmethappa/myportfolio',
+      github: 'https://github.com/syedismailmethappa/metha-portfolio',
       demo: '',
       image: '/projects/portfolio-3d-preview.jpg',
       accent: ['#11100D', '#C6A86B'],

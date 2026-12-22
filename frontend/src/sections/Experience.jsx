@@ -22,13 +22,13 @@ export default function Experience() {
           title="Education and certifications"
           text={site.timeline.note}
         />
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
           {groups.map((group, index) => {
             const Icon = group.icon
             return (
               <Reveal key={group.key} delay={index * 0.05} className="h-full">
                 <Tilt3D maxTilt={4.5} lift={7} className="h-full rounded-[1.6rem]">
-                  <article className="glass h-full p-6 sm:p-7">
+                  <article className="glass flex h-full flex-col p-6 sm:p-7">
                     <div className="mb-6 flex items-center gap-3">
                       <span className="icon-btn pointer-events-none">
                         <Icon size={18} aria-hidden="true" />

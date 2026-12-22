@@ -16,6 +16,7 @@ import {
   GamingMouse,
   PCTower,
   StudioDeskEnvironment,
+  StudioOverheadPCLED,
 } from './workstation/WorkstationProps'
 import {
   charToKeyCode,
@@ -548,6 +549,8 @@ function WorkstationRig({
       />
 
       <PCTower isSoftwareGl={isSoftwareGl} />
+
+      <StudioOverheadPCLED />
 
       {!isSoftwareGl ? (
         <SceneBoundary fallback={null}>

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as THREE from 'three'
+import { playKeyClick } from './sound'
 import {
   DESK_DEPTH,
   DESK_THICKNESS,
@@ -767,6 +768,240 @@ export function StudioDeskEnvironment({ maxAnisotropy = 4 }) {
           <meshStandardMaterial color="#1c1612" roughness={0.72} metalness={0.08} />
         </mesh>
       ))}
+    </group>
+  )
+}
+
+function createLedBeamTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  const grad = ctx.createLinearGradient(0, 0, 0, 256)
+  grad.addColorStop(0, 'rgba(255, 232, 184, 0.55)')
+  grad.addColorStop(0.45, 'rgba(255, 224, 168, 0.16)')
+  grad.addColorStop(1, 'rgba(255, 224, 168, 0.0)')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, 256, 256)
+
+  // Soft horizontal falloff on left and right edges
+  const sideGrad = ctx.createLinearGradient(0, 0, 256, 0)
+  sideGrad.addColorStop(0, 'rgba(0,0,0,1)')
+  sideGrad.addColorStop(0.18, 'rgba(0,0,0,0)')
+  sideGrad.addColorStop(0.82, 'rgba(0,0,0,0)')
+  sideGrad.addColorStop(1, 'rgba(0,0,0,1)')
+  ctx.globalCompositeOperation = 'destination-out'
+  ctx.fillStyle = sideGrad
+  ctx.fillRect(0, 0, 256, 256)
+
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.needsUpdate = true
+  return tex
+}
+
+// Real 3D studio LED pendant light mounted up above the PC tower & desk wall.
+export function StudioOverheadPCLED() {
+  const [lit, setLit] = useState(true)
+  const levelRef = useRef(1)
+  const diffuserMatRef = useRef(null)
+  const edgeAccentMatRef = useRef(null)
+  const wallStripMatRef = useRef(null)
+  const beamMatRef = useRef(null)
+  const overheadLightRef = useRef(null)
+  const wallLightRef = useRef(null)
+
+  const resources = useMemo(() => {
+    const housingGeo = new RoundedBoxGeometry(1.18, 0.044, 0.095, 3, 0.01)
+    const beamTex = createLedBeamTexture()
+    return { housingGeo, beamTex }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      resources.housingGeo.dispose()
+      resources.beamTex.dispose()
+    }
+  }, [resources])
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05)
+    const target = lit ? 1 : 0
+    levelRef.current = THREE.MathUtils.damp(levelRef.current, target, 9, dt)
+    const lvl = levelRef.current
+
+    if (diffuserMatRef.current) {
+      diffuserMatRef.current.emissiveIntensity = lvl * 2.55
+    }
+    if (edgeAccentMatRef.current) {
+      edgeAccentMatRef.current.emissiveIntensity = lvl * 1.45
+    }
+    if (wallStripMatRef.current) {
+      wallStripMatRef.current.emissiveIntensity = lvl * 1.75
+    }
+    if (beamMatRef.current) {
+      beamMatRef.current.opacity = lvl * 0.22
+    }
+    if (overheadLightRef.current) {
+      overheadLightRef.current.intensity = lvl * 4.2
+    }
+    if (wallLightRef.current) {
+      wallLightRef.current.intensity = lvl * 1.9
+    }
+  })
+
+  const toggleFixture = (e) => {
+    e.stopPropagation()
+    setLit((prev) => !prev)
+    try {
+      playKeyClick({ isEnter: false, variant: 'key' })
+    } catch {
+      // Optional sound cue
+    }
+  }
+
+  // Anchored up above the PC tower & right studio bay, projecting down onto the PC
+  const barPos = [1.26, 1.56, -0.34]
+
+  return (
+    <group>
+      {/* Overhead Linear LED Bar Assembly (clickable directly in 3D without UI buttons) */}
+      <group
+        position={barPos}
+        rotation={[0, -0.18, 0]}
+        onClick={toggleFixture}
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          document.body.style.cursor = 'pointer'
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = ''
+        }}
+      >
+        {/* Twin CNC wall-mount cantilever arms back to the acoustic wood wall */}
+        {[-0.42, 0.42].map((armX) => (
+          <group key={armX} position={[armX, 0, -0.42]}>
+            {/* Wall flange plate */}
+            <mesh position={[0, 0, -0.4]}>
+              <boxGeometry args={[0.065, 0.085, 0.026]} />
+              <meshStandardMaterial color="#181a22" roughness={0.32} metalness={0.85} />
+            </mesh>
+            {/* Brass mounting collar */}
+            <mesh position={[0, 0, -0.37]}>
+              <cylinderGeometry args={[0.02, 0.02, 0.024, 16]} />
+              <meshStandardMaterial color="#c6a86b" roughness={0.24} metalness={0.94} />
+            </mesh>
+            {/* Cantilever square steel strut */}
+            <mesh position={[0, 0, 0.01]} castShadow>
+              <boxGeometry args={[0.022, 0.022, 0.82]} />
+              <meshStandardMaterial color="#15171e" roughness={0.34} metalness={0.82} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Brushed aluminum luminaire body */}
+        <mesh geometry={resources.housingGeo} castShadow receiveShadow>
+          <meshStandardMaterial color="#14161c" roughness={0.28} metalness={0.86} />
+        </mesh>
+
+        {/* Top architectural brass heatsink trim & end caps */}
+        <mesh position={[0, 0.024, 0]}>
+          <boxGeometry args={[1.1, 0.006, 0.042]} />
+          <meshStandardMaterial color="#c6a86b" roughness={0.22} metalness={0.94} />
+        </mesh>
+        {[-0.592, 0.592].map((capX) => (
+          <mesh key={capX} position={[capX, 0, 0]}>
+            <boxGeometry args={[0.014, 0.046, 0.098]} />
+            <meshStandardMaterial color="#c6a86b" roughness={0.24} metalness={0.92} />
+          </mesh>
+        ))}
+
+        {/* Front hairline cyan/ice LED indicator strip */}
+        <mesh position={[0, 0.004, 0.049]}>
+          <boxGeometry args={[1.08, 0.005, 0.004]} />
+          <meshStandardMaterial
+            ref={edgeAccentMatRef}
+            color="#80d4ff"
+            emissive="#80d4ff"
+            emissiveIntensity={1.45}
+            toneMapped={false}
+          />
+        </mesh>
+
+        {/* Main warm-studio polycarbonate LED diffuser lens pointing down onto the PC */}
+        <mesh position={[0, -0.023, 0.004]} rotation={[Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[1.1, 0.068]} />
+          <meshStandardMaterial
+            ref={diffuserMatRef}
+            color="#fff2d2"
+            emissive="#ffdfa6"
+            emissiveIntensity={2.55}
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+
+        {/* Soft volumetric downward light veil onto PC tower & desk */}
+        <mesh position={[0, -0.52, 0.04]} rotation={[0.1, 0, 0]}>
+          <planeGeometry args={[1.16, 0.96]} />
+          <meshBasicMaterial
+            ref={beamMatRef}
+            map={resources.beamTex}
+            color="#ffe5b4"
+            transparent
+            opacity={0.22}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+
+        {/* Real 3D Three.js Light Source illuminating PC tower, GPU, glass & desk */}
+        <pointLight
+          ref={overheadLightRef}
+          position={[0.12, -0.1, 0.08]}
+          intensity={4.2}
+          distance={3.8}
+          decay={2}
+          color="#ffe3b0"
+        />
+      </group>
+
+      {/* Vertical studio LED light bar tucked up on the wood wall right behind the PC tower */}
+      <group
+        position={[1.76, 1.05, WALL_Z + 0.036]}
+        onClick={toggleFixture}
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          document.body.style.cursor = 'pointer'
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = ''
+        }}
+      >
+        <mesh>
+          <boxGeometry args={[0.026, 1.18, 0.018]} />
+          <meshStandardMaterial color="#14161c" roughness={0.35} metalness={0.8} />
+        </mesh>
+        <mesh position={[0, 0, 0.011]}>
+          <boxGeometry args={[0.012, 1.12, 0.008]} />
+          <meshStandardMaterial
+            ref={wallStripMatRef}
+            color="#80d4ff"
+            emissive="#64c8ff"
+            emissiveIntensity={1.75}
+            toneMapped={false}
+          />
+        </mesh>
+        <pointLight
+          ref={wallLightRef}
+          position={[-0.08, 0.12, 0.18]}
+          intensity={1.9}
+          distance={2.6}
+          decay={2}
+          color="#74caff"
+        />
+      </group>
     </group>
   )
 }

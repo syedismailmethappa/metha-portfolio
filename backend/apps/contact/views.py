@@ -2,14 +2,13 @@
 
 import logging
 
-from django.conf import settings
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
-from .email import EmailDeliveryError, send_contact_email
+from .email import EmailDeliveryError, is_gmail_api_configured, send_contact_email
 from .serializers import ContactSerializer
 
 logger = logging.getLogger(__name__)
@@ -27,18 +26,11 @@ class HealthView(APIView):
     throttle_classes = []
 
     def get(self, request):
-        email_configured = all(
-            (
-                settings.EMAIL_HOST_USER,
-                settings.EMAIL_HOST_PASSWORD,
-                settings.CONTACT_RECEIVER_EMAIL,
-            )
-        )
         return Response(
             {
                 'status': 'ok',
                 'service': 'portfolio-api',
-                'emailConfigured': email_configured,
+                'emailConfigured': is_gmail_api_configured(),
             }
         )
 
@@ -56,14 +48,8 @@ class ContactView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if not all(
-            (
-                settings.EMAIL_HOST_USER,
-                settings.EMAIL_HOST_PASSWORD,
-                settings.CONTACT_RECEIVER_EMAIL,
-            )
-        ):
-            logger.error('Gmail SMTP settings are incomplete.')
+        if not is_gmail_api_configured():
+            logger.error('Gmail API OAuth2 settings are incomplete.')
             return Response(
                 {
                     'ok': False,
@@ -75,8 +61,8 @@ class ContactView(APIView):
         data = serializer.validated_data
         try:
             send_contact_email(data)
-        except EmailDeliveryError:
-            logger.exception('Unable to deliver portfolio contact email via Gmail SMTP.')
+        except EmailDeliveryError as error:
+            logger.error('Unable to deliver portfolio contact email via Gmail API: %s', error)
             return Response(
                 {
                     'ok': False,

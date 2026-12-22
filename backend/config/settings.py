@@ -143,16 +143,13 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com').strip()
-EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
-EMAIL_USE_TLS = env_flag('EMAIL_USE_TLS', 'True') and EMAIL_PORT != 465
-EMAIL_USE_SSL = env_flag('EMAIL_USE_SSL', 'False') or EMAIL_PORT == 465
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').strip()
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', '').strip() or EMAIL_HOST_USER
-EMAIL_TIMEOUT = max(3, min(int(os.getenv('EMAIL_TIMEOUT', '15')), 60))
+# Gmail API (OAuth2 over HTTPS) — replaces outbound SMTP which is blocked on Render Free.
+GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '').strip()
+GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET', '').strip()
+GOOGLE_REFRESH_TOKEN = os.getenv('GOOGLE_REFRESH_TOKEN', '').strip()
+GOOGLE_SENDER_EMAIL = os.getenv('GOOGLE_SENDER_EMAIL', '').strip()
 CONTACT_RECEIVER_EMAIL = os.getenv('CONTACT_RECEIVER_EMAIL', '').strip()
+EMAIL_TIMEOUT = max(3, min(int(os.getenv('EMAIL_TIMEOUT', '15')), 60))
 
 if not DEBUG:
     STORAGES = {

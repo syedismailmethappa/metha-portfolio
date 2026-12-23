@@ -240,7 +240,7 @@ Content-Type: application/json
         'PostgreSQL',
       ],
       github: 'https://github.com/syedismailmethappa/MethaAi',
-      demo: 'https://instapilot-nknd.onrender.com/',
+      demo: 'https://instapilot-web.onrender.com/',
       image: '/projects/instapilot-preview.jpg',
       accent: ['#7F1D1D', '#EF4444'],
       featured: true,

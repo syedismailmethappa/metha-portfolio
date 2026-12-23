@@ -228,7 +228,7 @@ Content-Type: application/json
   projects: [
     {
       id: 'instapilot',
-      title: 'InstaPilot AI',
+      title: 'Metha AI',
       summary:
         'Multi-tenant SaaS for connecting Instagram professional accounts and automating customer conversations with Claude AI, real-time messaging, background workers, and Razorpay billing.',
       stack: [
@@ -239,15 +239,15 @@ Content-Type: application/json
         'Celery',
         'PostgreSQL',
       ],
-      github: 'https://github.com/syedismailmethappa/MethaAi',
-      demo: 'https://instapilot-web.onrender.com/',
+      github: 'https://github.com/syedismailmethappa/MethAi',
+      demo: 'https://instapilot-web.onrender.com',
       image: '/projects/instapilot-preview.jpg',
       accent: ['#7F1D1D', '#EF4444'],
       featured: true,
     },
     {
       id: 'daily-365',
-      title: 'Daily 365',
+      title: 'Employee Portal',
       summary:
         'Employee attendance and HR portal with leave workflows, work schedules, analytics charts, Row Level Security, and Brevo transactional email via Supabase Edge Functions.',
       stack: ['React', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Recharts', 'Three.js'],

@@ -51,6 +51,15 @@ export default function ProjectCard({ project, index = 0 }) {
     '--float-duration': `${(6.8 + (index % 3) * 0.8).toFixed(1)}s`,
   }
 
+  const primaryHref = project.demo || project.github
+  const primaryExternal = primaryHref ? primaryHref.startsWith('http') : false
+  const primaryLinkProps = primaryHref
+    ? {
+        href: primaryHref,
+        ...(primaryExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+      }
+    : null
+
   return (
     <Tilt3D maxTilt={project.featured ? 3.5 : 5.5} lift={8} className="group h-full rounded-[1.6rem]">
       <article className="glass h-full overflow-hidden">
@@ -63,20 +72,41 @@ export default function ProjectCard({ project, index = 0 }) {
             }}
           >
             <div className="float3d-shadow" aria-hidden="true" />
-            <div className="float3d-media aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#101218]">
-              {project.image && !imageFailed ? (
-                <img
-                  src={project.image}
-                  alt={`${project.title} preview`}
-                  referrerPolicy="no-referrer"
-                  loading={project.featured ? 'eager' : 'lazy'}
-                  onError={() => setImageFailed(true)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <ProjectArt accent={project.accent} />
-              )}
-            </div>
+            {primaryLinkProps ? (
+              <a
+                {...primaryLinkProps}
+                aria-label={`Open ${project.title} ${project.demo ? 'live demo' : 'repository'}`}
+                className="float3d-media block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#101218] transition-transform duration-300 group-hover:scale-[1.015] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
+              >
+                {project.image && !imageFailed ? (
+                  <img
+                    src={project.image}
+                    alt={`${project.title} preview`}
+                    referrerPolicy="no-referrer"
+                    loading={project.featured ? 'eager' : 'lazy'}
+                    onError={() => setImageFailed(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <ProjectArt accent={project.accent} />
+                )}
+              </a>
+            ) : (
+              <div className="float3d-media aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#101218]">
+                {project.image && !imageFailed ? (
+                  <img
+                    src={project.image}
+                    alt={`${project.title} preview`}
+                    referrerPolicy="no-referrer"
+                    loading={project.featured ? 'eager' : 'lazy'}
+                    onError={() => setImageFailed(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <ProjectArt accent={project.accent} />
+                )}
+              </div>
+            )}
           </div>
           <div className="flex flex-1 flex-col justify-between p-6 pt-3 sm:p-7 sm:pt-4 lg:pt-7">
             <div>
@@ -84,7 +114,16 @@ export default function ProjectCard({ project, index = 0 }) {
                 {project.stack.join(' · ')}
               </p>
               <h3 className="mt-2.5 font-display text-2xl font-semibold text-slate-950 dark:text-white">
-                {project.title}
+                {primaryLinkProps ? (
+                  <a
+                    {...primaryLinkProps}
+                    className="transition-colors hover:text-gold-700 dark:hover:text-[#e7cf98] focus-visible:outline-none focus-visible:underline"
+                  >
+                    {project.title}
+                  </a>
+                ) : (
+                  project.title
+                )}
               </h3>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
                 {project.summary}

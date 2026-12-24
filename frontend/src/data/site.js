@@ -228,7 +228,7 @@ Content-Type: application/json
   projects: [
     {
       id: 'instapilot',
-      title: 'Metha AI',
+      title: 'Metha Insta Automation',
       summary:
         'Multi-tenant SaaS for connecting Instagram professional accounts and automating customer conversations with Claude AI, real-time messaging, background workers, and Razorpay billing.',
       stack: [

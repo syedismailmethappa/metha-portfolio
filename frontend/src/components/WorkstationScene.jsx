@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Sparkles } from '@react-three/drei'
 import { gsap } from 'gsap'
@@ -112,7 +112,7 @@ function StudioEnvironment() {
   return null
 }
 
-function CinematicPostFX({ rigRef }) {
+function CinematicPostFX({ rigRef, isMobile }) {
   const { gl, scene, camera, size } = useThree()
   const composerRef = useRef(null)
   const bokehRef = useRef(null)
@@ -120,24 +120,29 @@ function CinematicPostFX({ rigRef }) {
   useEffect(() => {
     const composer = new EffectComposer(gl)
     composer.setSize(size.width, size.height)
-    composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5))
 
     const renderPass = new RenderPass(scene, camera)
-    const bokehPass = new BokehPass(scene, camera, {
-      focus: 1.2,
-      aperture: 0.0,
-      maxblur: 0.0055,
-    })
+    const bokehPass = !isMobile
+      ? new BokehPass(scene, camera, {
+          focus: 1.2,
+          aperture: 0.0,
+          maxblur: 0.0055,
+        })
+      : null
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(size.width, size.height),
-      0.28,
-      0.55,
+      isMobile ? 0.22 : 0.28,
+      0.5,
       0.86,
     )
     const outputPass = new OutputPass()
 
     composer.addPass(renderPass)
-    composer.addPass(bokehPass)
+    if (bokehPass) {
+      bokehPass.enabled = false
+      composer.addPass(bokehPass)
+    }
     composer.addPass(bloomPass)
     composer.addPass(outputPass)
 
@@ -149,13 +154,17 @@ function CinematicPostFX({ rigRef }) {
       composerRef.current = null
       bokehRef.current = null
     }
-  }, [camera, gl, scene, size.height, size.width])
+  }, [camera, gl, isMobile, scene, size.height, size.width])
 
   useFrame(() => {
     if (!composerRef.current) return
     if (bokehRef.current) {
-      bokehRef.current.uniforms.focus.value = rigRef.current.dofFocus
-      bokehRef.current.uniforms.aperture.value = rigRef.current.dofAperture
+      const active = rigRef.current.dofAperture > 0.0001
+      bokehRef.current.enabled = active
+      if (active) {
+        bokehRef.current.uniforms.focus.value = rigRef.current.dofFocus
+        bokehRef.current.uniforms.aperture.value = rigRef.current.dofAperture
+      }
     }
     composerRef.current.render()
   }, 1)
@@ -222,7 +231,9 @@ function WorkstationRig({
   })
 
   useEffect(() => {
+    if (isMobile) return undefined
     const onPointerMove = (e) => {
+      if (e.pointerType === 'touch') return
       const nx = (e.clientX / window.innerWidth) * 2 - 1
       const ny = (e.clientY / window.innerHeight) * 2 - 1
       pointerRef.current.x = Math.max(-1, Math.min(1, nx))
@@ -230,7 +241,7 @@ function WorkstationRig({
     }
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     return () => window.removeEventListener('pointermove', onPointerMove)
-  }, [])
+  }, [isMobile])
 
   // Animate dramatic camera dive from keyboard -> monitor power-on -> full workstation hero.
   const playEnterDive = () => {
@@ -493,7 +504,7 @@ function WorkstationRig({
         intensity={2.15}
         color="#fff1da"
         castShadow={!isSoftwareGl}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-2.8}
         shadow-camera-right={2.8}
         shadow-camera-top={2.4}
@@ -554,7 +565,7 @@ function WorkstationRig({
 
       {!isSoftwareGl ? (
         <SceneBoundary fallback={null}>
-          <CinematicPostFX rigRef={rigRef} />
+          <CinematicPostFX rigRef={rigRef} isMobile={isMobile} />
         </SceneBoundary>
       ) : null}
     </>
@@ -573,6 +584,22 @@ export default function WorkstationScene({
 }) {
   const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), [])
   const wrapRef = useRef(null)
+  const [inView, setInView] = useState(true)
+  const isMobileViewport = useMemo(
+    () => (typeof window !== 'undefined' ? window.innerWidth < 768 : false),
+    [],
+  )
+
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '80px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <div
@@ -582,8 +609,9 @@ export default function WorkstationScene({
       aria-label="Interactive 3D mechanical keyboard. Click the glowing ENTER key to enter the portfolio."
     >
       <Canvas
+        frameloop={inView ? 'always' : 'demand'}
         shadows={!isSoftwareGl}
-        dpr={isSoftwareGl ? 1 : [1, 2]}
+        dpr={isSoftwareGl ? 1 : isMobileViewport ? [1, 1.25] : [1, 1.5]}
         camera={{ fov: 40, near: 0.05, far: 30, position: [KB_POS[0] + 0.06, 0.96, 1.24] }}
         gl={{
           antialias: !isSoftwareGl,

@@ -1407,17 +1407,35 @@ function CarrierPigeonScene({ formState, dragRef, flightTriggerRef }) {
 export default function ContactDevice3D({ formState, flightTrigger = 0 }) {
   const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), [])
   const [contextLost, setContextLost] = useState(false)
+  const [inView, setInView] = useState(false)
+  const containerRef = useRef(null)
   const dragRef = useRef({ active: false, x: 0, y: 0, yaw: 0, pitch: 0 })
   const flightTriggerRef = useRef(flightTrigger)
   flightTriggerRef.current = flightTrigger
 
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true)
+      return undefined
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '160px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   const handlePointerDown = (e) => {
+    if (e.pointerType === 'touch') return
     dragRef.current.active = true
     dragRef.current.x = e.clientX
     dragRef.current.y = e.clientY
   }
 
   const handlePointerMove = (e) => {
+    if (e.pointerType === 'touch') return
     const d = dragRef.current
     if (d.active) {
       const dx = e.clientX - d.x
@@ -1449,7 +1467,8 @@ export default function ContactDevice3D({ formState, flightTrigger = 0 }) {
 
   return (
     <div
-      className="relative h-full w-full cursor-grab select-none touch-none active:cursor-grabbing"
+      ref={containerRef}
+      className="relative h-full w-full cursor-grab select-none touch-pan-y active:cursor-grabbing"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -1457,8 +1476,9 @@ export default function ContactDevice3D({ formState, flightTrigger = 0 }) {
       aria-label="Interactive 3D carrier pigeon delivering your message scroll to a desktop computer"
     >
       <Canvas
+        frameloop={inView ? 'always' : 'demand'}
         shadows={!isSoftwareGl}
-        dpr={isSoftwareGl ? 1 : [1, 2]}
+        dpr={isSoftwareGl ? 1 : [1, 1.5]}
         camera={{ position: [-0.1, 0.68, 5.45], fov: 36, near: 0.1, far: 30 }}
         gl={{
           antialias: !isSoftwareGl,

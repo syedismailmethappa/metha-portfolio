@@ -18,7 +18,7 @@ export default function Tilt3D({
 
   const handleMove = useCallback(
     (event) => {
-      if (reduce) return
+      if (reduce || event.pointerType === 'touch') return
       const el = ref.current
       if (!el) return
       const rect = el.getBoundingClientRect()

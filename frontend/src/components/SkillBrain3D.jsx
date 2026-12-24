@@ -813,7 +813,7 @@ export default function SkillBrain3D({
     }
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: '320px 0px' },
+      { rootMargin: '100px 0px' },
     )
     observer.observe(el)
     return () => observer.disconnect()
@@ -1036,7 +1036,7 @@ export default function SkillBrain3D({
           >
             <Canvas
               frameloop={inView ? 'always' : 'demand'}
-              dpr={isSoftwareGl ? 1 : [1, 1.75]}
+              dpr={isSoftwareGl ? 1 : [1, 1.5]}
               camera={{
                 position: SECTION_META.all.camPos,
                 fov: 42,

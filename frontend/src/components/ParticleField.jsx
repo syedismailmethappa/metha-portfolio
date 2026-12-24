@@ -15,53 +15,65 @@ export default function ParticleField() {
 
     const dots = []
     let frame = 0
+    let lastTime = 0
     let running = !reduce
+    let vw = window.innerWidth
+    let vh = window.innerHeight
+    const FRAME_INTERVAL = 1000 / 24
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-      canvas.width = Math.floor(window.innerWidth * dpr)
-      canvas.height = Math.floor(window.innerHeight * dpr)
-      context.setTransform(dpr, 0, 0, dpr, 0, 0)
+      vw = window.innerWidth
+      vh = window.innerHeight
+      canvas.width = vw
+      canvas.height = vh
+      context.setTransform(1, 0, 0, 1, 0, 0)
     }
 
     const seed = () => {
       dots.length = 0
-      const count = window.innerWidth < 768 ? 22 : 46
+      const count = vw < 768 ? 14 : 30
       for (let index = 0; index < count; index += 1) {
         dots.push({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
+          x: Math.random() * vw,
+          y: Math.random() * vh,
           r: Math.random() * 1.3 + 0.4,
-          vx: (Math.random() - 0.5) * 0.22,
-          vy: (Math.random() - 0.5) * 0.22,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
         })
       }
     }
 
     const draw = () => {
-      context.clearRect(0, 0, window.innerWidth, window.innerHeight)
+      context.clearRect(0, 0, vw, vh)
       context.fillStyle = theme === 'dark' ? 'rgba(232, 216, 181, 0.42)' : 'rgba(142, 109, 57, 0.28)'
-      dots.forEach((dot) => {
+      for (let i = 0; i < dots.length; i += 1) {
+        const dot = dots[i]
         if (running) {
           dot.x += dot.vx
           dot.y += dot.vy
-          if (dot.x < 0 || dot.x > window.innerWidth) dot.vx *= -1
-          if (dot.y < 0 || dot.y > window.innerHeight) dot.vy *= -1
+          if (dot.x < 0 || dot.x > vw) dot.vx *= -1
+          if (dot.y < 0 || dot.y > vh) dot.vy *= -1
         }
         context.beginPath()
         context.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2)
         context.fill()
-      })
+      }
     }
 
-    const loop = () => {
-      draw()
+    const loop = (now = 0) => {
+      if (running && now - lastTime >= FRAME_INTERVAL) {
+        lastTime = now
+        draw()
+      } else if (!running) {
+        draw()
+      }
       if (running) frame = window.requestAnimationFrame(loop)
     }
 
     resize()
     seed()
-    loop()
+    draw()
+    if (running) frame = window.requestAnimationFrame(loop)
 
     const onResize = () => {
       resize()

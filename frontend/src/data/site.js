@@ -246,6 +246,25 @@ Content-Type: application/json
       featured: true,
     },
     {
+      id: 'flowcraft',
+      title: 'FlowCraft AI',
+      summary:
+        'Visual AI workflow automation platform (N108) connecting APIs, AI models, and background task DAGs with interactive canvas nodes, Celery workers, and Cloudflare deployment.',
+      stack: [
+        'React',
+        'TypeScript',
+        'Tailwind CSS',
+        'Django',
+        'Celery',
+        'Cloudflare Workers',
+      ],
+      github: 'https://github.com/syedismailmethappa/flowcraft',
+      demo: 'https://flowcraft.syedmethappa0987.workers.dev',
+      image: '/projects/flowcraft-preview.jpg',
+      accent: ['#0A192F', '#06B6D4'],
+      featured: false,
+    },
+    {
       id: 'daily-365',
       title: 'Employee Portal',
       summary:

@@ -247,9 +247,9 @@ Content-Type: application/json
     },
     {
       id: 'flowcraft',
-      title: 'FlowCraft AI',
+      title: 'X8n',
       summary:
-        'Visual AI workflow automation platform (N108) connecting APIs, AI models, and background task DAGs with interactive canvas nodes, Celery workers, and Cloudflare deployment.',
+        'Visual AI workflow automation platform connecting APIs, AI models, and background task DAGs with interactive canvas nodes, Celery workers, and Cloudflare deployment.',
       stack: [
         'React',
         'TypeScript',

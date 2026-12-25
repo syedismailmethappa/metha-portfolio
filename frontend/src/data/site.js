@@ -239,8 +239,8 @@ Content-Type: application/json
         'Celery',
         'PostgreSQL',
       ],
-      github: 'https://github.com/syedismailmethappa/MethAi',
       demo: 'https://instapilot-web.onrender.com',
+      backend: 'https://instapilot-api.onrender.com',
       image: '/projects/instapilot-preview.jpg',
       accent: ['#7F1D1D', '#EF4444'],
       featured: true,
@@ -258,15 +258,15 @@ Content-Type: application/json
         'Celery',
         'Cloudflare Workers',
       ],
-      github: 'https://github.com/syedismailmethappa/flowcraft',
       demo: 'https://flowcraft.syedmethappa0987.workers.dev',
+      backend: 'https://flowcraft-api-xom9.onrender.com',
       image: '/projects/flowcraft-preview.jpg',
       accent: ['#0A192F', '#06B6D4'],
       featured: false,
     },
     {
       id: 'ismacareer-ai',
-      title: 'IsmaCareer AI',
+      title: 'IsmaAI Career',
       summary:
         'AI career operating system featuring a Career Readiness Index, Resume Studio, ATS Intelligence, Interview Lab, Coding Arena, Skill Assessment, Cover Letters, Job Pipeline, Career Roadmap, Portfolio Builder, Career Copilot, and Career Analytics.',
       stack: [
@@ -277,8 +277,8 @@ Content-Type: application/json
         'PostgreSQL',
         'Gemini AI',
       ],
-      github: 'https://github.com/syedismailmethappa/resume-ai',
       demo: 'https://resume-ai.syedmethappa0987.workers.dev/',
+      backend: 'https://careerpilot-api-iyib.onrender.com',
       image: '/projects/ismacareer-preview.png',
       imageFit: 'contain',
       accent: ['#061A2B', '#06B6D4'],
@@ -290,7 +290,6 @@ Content-Type: application/json
       summary:
         'Employee attendance and HR portal with leave workflows, work schedules, analytics charts, Row Level Security, and Brevo transactional email via Supabase Edge Functions.',
       stack: ['React', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Recharts', 'Three.js'],
-      github: 'https://github.com/syedismailmethappa/Daily-365',
       demo: 'https://syedismailmethappa.github.io/Daily-365/',
       image: '/projects/daily-365-preview.jpg',
       accent: ['#0F2A2E', '#22D3EE'],
@@ -302,7 +301,6 @@ Content-Type: application/json
       summary:
         'A student sign-in experience built with React, Supabase authentication, and Brevo email delivery.',
       stack: ['React', 'Supabase', 'Brevo'],
-      github: 'https://github.com/syedismailmethappa/mohammed',
       demo: 'https://syedismailmethappa.github.io/mohammed/',
       image: '/projects/student-portal-preview.jpg',
       accent: ['#312E81', '#7C3AED'],
@@ -314,8 +312,8 @@ Content-Type: application/json
       summary:
         'A personal portfolio featuring an interactive 3D hero, selected projects, and a contact form connected to a Django REST API.',
       stack: ['React', 'Tailwind CSS', 'Three.js', 'Django', 'Django REST Framework'],
-      github: 'https://github.com/syedismailmethappa/metha-portfolio',
       demo: 'https://portfolio-frontend-2phj.onrender.com/',
+      backend: 'https://portfolio-backend-avrq.onrender.com',
       image: '/projects/portfolio-3d-preview.jpg',
       accent: ['#11100D', '#C6A86B'],
       featured: false,

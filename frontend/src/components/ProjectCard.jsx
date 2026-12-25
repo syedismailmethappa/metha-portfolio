@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight, Github } from 'lucide-react'
+import { ArrowUpRight, Server } from 'lucide-react'
 import Tilt3D from './Tilt3D'
 
 function ProjectArt({ accent }) {
@@ -51,7 +51,7 @@ export default function ProjectCard({ project, index = 0 }) {
     '--float-duration': `${(6.8 + (index % 3) * 0.8).toFixed(1)}s`,
   }
 
-  const primaryHref = project.demo || project.github
+  const primaryHref = project.demo || project.backend
   const primaryExternal = primaryHref ? primaryHref.startsWith('http') : false
   const primaryLinkProps = primaryHref
     ? {
@@ -75,7 +75,7 @@ export default function ProjectCard({ project, index = 0 }) {
             {primaryLinkProps ? (
               <a
                 {...primaryLinkProps}
-                aria-label={`Open ${project.title} ${project.demo ? 'live demo' : 'repository'}`}
+                aria-label={`Open ${project.title} ${project.demo ? 'live demo' : 'backend'}`}
                 className="float3d-media block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#060d18] transition-transform duration-300 group-hover:scale-[1.015] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
               >
                 {project.image && !imageFailed ? (
@@ -137,16 +137,16 @@ export default function ProjectCard({ project, index = 0 }) {
                 {project.summary}
               </p>
             </div>
-            {project.github || project.demo ? (
+            {project.demo || project.backend ? (
               <div className="mt-6 flex flex-wrap gap-3">
-                {project.github ? (
-                  <ProjectLink href={project.github}>
-                    <Github size={16} aria-hidden="true" /> GitHub
-                  </ProjectLink>
-                ) : null}
                 {project.demo ? (
                   <ProjectLink href={project.demo}>
                     <ArrowUpRight size={16} aria-hidden="true" /> Live demo
+                  </ProjectLink>
+                ) : null}
+                {project.backend ? (
+                  <ProjectLink href={project.backend}>
+                    <Server size={16} aria-hidden="true" /> Backend
                   </ProjectLink>
                 ) : null}
               </div>

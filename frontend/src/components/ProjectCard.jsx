@@ -76,7 +76,7 @@ export default function ProjectCard({ project, index = 0 }) {
               <a
                 {...primaryLinkProps}
                 aria-label={`Open ${project.title} ${project.demo ? 'live demo' : 'repository'}`}
-                className="float3d-media block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#101218] transition-transform duration-300 group-hover:scale-[1.015] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
+                className="float3d-media block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#060d18] transition-transform duration-300 group-hover:scale-[1.015] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
               >
                 {project.image && !imageFailed ? (
                   <img
@@ -85,14 +85,18 @@ export default function ProjectCard({ project, index = 0 }) {
                     referrerPolicy="no-referrer"
                     loading={project.featured ? 'eager' : 'lazy'}
                     onError={() => setImageFailed(true)}
-                    className="h-full w-full object-cover"
+                    className={
+                      project.imageFit === 'contain'
+                        ? 'h-full w-full object-contain'
+                        : 'h-full w-full object-cover'
+                    }
                   />
                 ) : (
                   <ProjectArt accent={project.accent} />
                 )}
               </a>
             ) : (
-              <div className="float3d-media aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#101218]">
+              <div className="float3d-media aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#060d18]">
                 {project.image && !imageFailed ? (
                   <img
                     src={project.image}
@@ -100,7 +104,11 @@ export default function ProjectCard({ project, index = 0 }) {
                     referrerPolicy="no-referrer"
                     loading={project.featured ? 'eager' : 'lazy'}
                     onError={() => setImageFailed(true)}
-                    className="h-full w-full object-cover"
+                    className={
+                      project.imageFit === 'contain'
+                        ? 'h-full w-full object-contain'
+                        : 'h-full w-full object-cover'
+                    }
                   />
                 ) : (
                   <ProjectArt accent={project.accent} />

@@ -265,6 +265,26 @@ Content-Type: application/json
       featured: false,
     },
     {
+      id: 'ismacareer-ai',
+      title: 'IsmaCareer AI',
+      summary:
+        'AI career operating system featuring a Career Readiness Index, Resume Studio, ATS Intelligence, Interview Lab, Coding Arena, Skill Assessment, Cover Letters, Job Pipeline, Career Roadmap, Portfolio Builder, Career Copilot, and Career Analytics.',
+      stack: [
+        'React',
+        'TypeScript',
+        'Tailwind CSS',
+        'Django REST Framework',
+        'PostgreSQL',
+        'Gemini AI',
+      ],
+      github: 'https://github.com/syedismailmethappa/resume-ai',
+      demo: 'https://resume-ai.syedmethappa0987.workers.dev/',
+      image: '/projects/ismacareer-preview.png',
+      imageFit: 'contain',
+      accent: ['#061A2B', '#06B6D4'],
+      featured: false,
+    },
+    {
       id: 'daily-365',
       title: 'Employee Portal',
       summary:
